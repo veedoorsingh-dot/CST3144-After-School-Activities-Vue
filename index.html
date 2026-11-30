@@ -7,15 +7,17 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description"
-          content="EduGo - Discover exciting after-school activities. Learn, explore and grow with our lessons.">
+    <meta
+        name="description"
+        content="EduGo offers exciting after-school activities. Learn, explore and grow with our lessons."
+    >
 
     <title>EduGo | Learn. Explore. Grow.</title>
 
-    <!-- External CSS -->
+    <!-- External stylesheet -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Font Awesome -->
+    <!-- Font Awesome icons -->
     <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
@@ -23,66 +25,53 @@
 
     <!-- Vue 3 -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-
 </head>
 
 <body>
 
 <div id="app">
 
-    <!-- ==================================
+    <!-- ==============================
          HEADER
-    ================================== -->
+    ============================== -->
 
     <header class="header">
 
         <div class="header-content">
 
-            <!-- EDUGO LOGO -->
             <h2 class="logo">
-
                 <i class="fa-solid fa-graduation-cap"></i>
-
                 EduGo
-
             </h2>
 
-            <!-- SHOPPING CART BUTTON -->
             <button
                 class="cart-button"
                 @click="toggleCheckout"
-                :disabled="isSubmitting || (showLessons && cart.length === 0)">
-
+                :disabled="isSubmitting || (showLessons && cart.length === 0)"
+            >
                 <i class="fa-solid fa-basket-shopping"></i>
 
                 {{ showLessons ? 'Checkout' : 'Back to Lessons' }}
-
                 ({{ numberOfItems }})
-
             </button>
 
         </div>
 
     </header>
 
-    <!-- ==================================
+    <!-- ==============================
          MAIN CONTENT
-    ================================== -->
+    ============================== -->
 
     <main>
 
-        <!-- ==================================
-             LESSONS PAGE
-        ================================== -->
-
+        <!-- LESSONS PAGE -->
         <section v-if="showLessons">
 
             <!-- HERO SECTION -->
             <div class="hero">
 
-                <h1>
-                    Discover more with EduGo.
-                </h1>
+                <h1>Discover more with EduGo.</h1>
 
                 <p>
                     Learn. Explore. Grow.
@@ -92,67 +81,57 @@
 
             </div>
 
-            <!-- SECTION HEADING -->
+            <!-- LESSON HEADING -->
             <div class="section-heading">
 
                 <div>
-
                     <h2>Explore Lessons</h2>
-
-                    <p>
-                        Your next adventure starts here.
-                    </p>
-
+                    <p>Your next adventure starts here.</p>
                 </div>
 
                 <span class="lesson-count">
-
                     {{ lessons.length }} Lessons
-
                 </span>
 
             </div>
 
-            <!-- LOADING MESSAGE -->
+            <!-- LOADING -->
             <p
                 v-if="loadingLessons"
-                class="loading-message">
-
+                class="loading-message"
+                role="status"
+            >
                 <i class="fa-solid fa-spinner fa-spin"></i>
-
                 Loading lessons...
-
             </p>
 
-            <!-- API ERROR MESSAGE -->
+            <!-- API ERROR -->
             <div
                 v-if="loadError"
-                class="load-error">
-
+                class="load-error"
+                role="alert"
+            >
                 <p>{{ loadError }}</p>
 
                 <button
                     class="reload-button"
-                    @click="loadLessons">
-
+                    @click="loadLessons"
+                    :disabled="loadingLessons"
+                >
                     Try Again
-
                 </button>
-
             </div>
 
-            <!-- ==================================
-                 LESSON CARDS
-            ================================== -->
-
+            <!-- LESSON CARDS -->
             <div class="lesson-container">
 
                 <div
                     class="lesson-card"
                     v-for="lesson in lessons"
-                    :key="lesson.id">
+                    :key="lesson.id"
+                >
 
-                    <!-- LESSON IMAGE -->
+                    <!-- LESSON PHOTOGRAPH -->
                     <img
                         v-if="lesson.image && !lesson.imageFailed"
                         :src="imageUrl(lesson)"
@@ -162,57 +141,43 @@
                     >
 
                     <!-- FALLBACK ICON -->
-                    <div
-                        v-else
-                        class="lesson-icon">
-
-                        <i :class="lesson.icon"></i>
-
+                    <div v-else class="lesson-icon">
+                        <i :class="lesson.icon || 'fa-solid fa-book'"></i>
                     </div>
 
-                    <!-- LESSON INFORMATION -->
+                    <!-- LESSON DETAILS -->
                     <div class="lesson-details">
 
-                        <h3>
-                            {{ lesson.subject }}
-                        </h3>
+                        <h3>{{ lesson.subject }}</h3>
 
-                        <!-- LOCATION -->
                         <p>
-
                             <i class="fa-solid fa-location-dot"></i>
-
                             {{ lesson.location }}
-
                         </p>
 
-                        <!-- AVAILABLE SPACES -->
                         <p>
-
                             <i class="fa-solid fa-chair"></i>
-
                             {{ remainingSpaces(lesson) }} spaces left
-
                         </p>
 
-                        <!-- PRICE AND ADD BUTTON -->
                         <div class="lesson-bottom">
 
                             <span class="price">
-
                                 Rs {{ lesson.price }}
-
                             </span>
 
                             <button
                                 class="add-button"
                                 @click="addToCart(lesson)"
-                                :disabled="!canAddToCart(lesson)">
-
+                                :disabled="!canAddToCart(lesson)"
+                            >
                                 <i class="fa-solid fa-plus"></i>
 
-                                Add to Cart
-
+                                {{
+                                    canAddToCart(lesson)
+                                        ? 'Add to Cart'
+                                        : 'Unavailable'
+                                }}
                             </button>
 
                         </div>
@@ -225,13 +190,11 @@
 
         </section>
 
-        <!-- ==================================
-             SHOPPING CART PAGE
-        ================================== -->
+        <!-- ==============================
+             SHOPPING CART
+        ============================== -->
 
-        <section
-            v-else
-            class="checkout-section">
+        <section v-else class="checkout-section">
 
             <h1>Your Shopping Cart</h1>
 
@@ -239,36 +202,29 @@
                 Review your selected lessons before checkout.
             </p>
 
-            <!-- EMPTY CART MESSAGE -->
+            <!-- EMPTY CART -->
             <div
                 v-if="cart.length === 0"
-                class="empty-cart">
-
+                class="empty-cart"
+            >
                 <i class="fa-solid fa-basket-shopping"></i>
-
-                <p>
-                    Your cart is empty.
-                </p>
-
+                <p>Your cart is empty.</p>
             </div>
 
-            <!-- ==================================
-                 CART ITEMS
-            ================================== -->
-
-            <div
+            <!-- CART LESSONS -->
+            <template
                 v-for="lesson in lessons"
-                :key="lesson.id">
+                :key="lesson.id"
+            >
 
                 <div
                     v-if="cartItemCount(lesson.id) > 0"
-                    class="cart-item">
+                    class="cart-item"
+                >
 
                     <div>
 
-                        <h3>
-                            {{ lesson.subject }}
-                        </h3>
+                        <h3>{{ lesson.subject }}</h3>
 
                         <p>
                             Quantity:
@@ -276,49 +232,42 @@
                         </p>
 
                         <p>
-                            Rs {{ lesson.price * cartItemCount(lesson.id) }}
+                            Rs {{
+                                lesson.price * cartItemCount(lesson.id)
+                            }}
                         </p>
 
                     </div>
 
-                    <!-- REMOVE BUTTON -->
                     <button
                         class="remove-button"
                         @click="removeFromCart(lesson)"
-                        :disabled="isSubmitting">
-
+                        :disabled="isSubmitting"
+                    >
                         <i class="fa-solid fa-trash"></i>
-
                         Remove One
-
                     </button>
 
                 </div>
 
-            </div>
+            </template>
 
             <!-- CART TOTAL -->
             <div class="cart-total">
-
                 Total: Rs {{ cartTotal }}
-
             </div>
 
-            <!-- ==================================
-                 CHECKOUT FORM
-            ================================== -->
-
+            <!-- CHECKOUT FORM -->
             <div
                 v-if="cart.length > 0"
-                class="checkout-form">
+                class="checkout-form"
+            >
 
                 <h2>Customer Details</h2>
 
-                <!-- CUSTOMER NAME -->
+                <!-- NAME -->
                 <label for="customerName">
-
                     Full Name
-
                 </label>
 
                 <input
@@ -330,20 +279,16 @@
                     :disabled="isSubmitting"
                 >
 
-                <!-- NAME VALIDATION -->
                 <p
+                    v-if="order.name && !nameValid"
                     class="error"
-                    v-if="order.name && !nameValid">
-
+                >
                     Please enter letters and spaces only.
-
                 </p>
 
-                <!-- PHONE NUMBER -->
+                <!-- PHONE -->
                 <label for="customerPhone">
-
                     Phone Number
-
                 </label>
 
                 <input
@@ -355,31 +300,32 @@
                     :disabled="isSubmitting"
                 >
 
-                <!-- PHONE VALIDATION -->
                 <p
+                    v-if="order.phone && !phoneValid"
                     class="error"
-                    v-if="order.phone && !phoneValid">
-
+                >
                     Please enter numbers only.
-
                 </p>
 
-                <!-- CONFIRM ORDER BUTTON -->
+                <!-- CONFIRM ORDER -->
                 <button
                     class="confirm-button"
                     @click="confirmOrder"
-                    :disabled="!canCheckout">
+                    :disabled="!canCheckout"
+                >
 
                     <i
-                        :class="isSubmitting
-                            ? 'fa-solid fa-spinner fa-spin'
-                            : 'fa-solid fa-check'">
-                    </i>
+                        :class="
+                            isSubmitting
+                                ? 'fa-solid fa-spinner fa-spin'
+                                : 'fa-solid fa-check'
+                        "
+                    ></i>
 
                     {{
                         isSubmitting
-                        ? 'Processing...'
-                        : 'Confirm Order'
+                            ? 'Processing...'
+                            : 'Confirm Order'
                     }}
 
                 </button>
@@ -388,118 +334,127 @@
 
         </section>
 
-        <!-- ==================================
-             ORDER CONFIRMATION
-        ================================== -->
-
+        <!-- ORDER SUCCESS -->
         <p
-            class="success-message"
             v-if="orderMessage"
-            role="status">
-
+            class="success-message"
+            role="status"
+        >
             <i class="fa-solid fa-circle-check"></i>
-
             {{ orderMessage }}
-
         </p>
 
         <!-- ORDER ERROR -->
         <p
-            class="error-banner"
             v-if="orderError"
-            role="alert">
-
+            class="error-banner"
+            role="alert"
+        >
             <i class="fa-solid fa-circle-exclamation"></i>
-
             {{ orderError }}
-
         </p>
 
     </main>
 
-    <!-- ==================================
-         FOOTER
-    ================================== -->
-
+    <!-- FOOTER -->
     <footer>
-
         <p>
             EduGo &copy; 2026.
             Learn. Explore. Grow.
         </p>
-
     </footer>
 
 </div>
 
-<!-- ==================================
-     VUE.JS APPLICATION
-================================== -->
+<!-- ==============================
+     VUE APPLICATION
+============================== -->
 
 <script>
 
 const { createApp } = Vue;
 
-createApp({
+// ======================================
+// API CONFIGURATION
+// ======================================
 
-    // ==================================
-    // APPLICATION DATA
-    // ==================================
+// Replace this with your EXISTING Render
+// backend URL before pushing to GitHub.
+//
+// Example format:
+// https://your-service.onrender.com
+//
+// Do not include /lessons at the end.
+
+const RENDER_API_URL =
+    "https://REPLACE-WITH-YOUR-RENDER-SERVICE.onrender.com";
+
+// Local development uses port 3004.
+// GitHub Pages uses the Render backend.
+
+const isLocalDevelopment = [
+    "localhost",
+    "127.0.0.1"
+].includes(window.location.hostname);
+
+const API_BASE_URL = isLocalDevelopment
+    ? "http://localhost:3004"
+    : RENDER_API_URL;
+
+// ======================================
+// VUE APP
+// ======================================
+
+createApp({
 
     data() {
 
         return {
 
-            // Local Express API
-            apiBase: "http://localhost:3003",
+            apiBase: API_BASE_URL,
 
-            // Page navigation
             showLessons: true,
 
-            // MongoDB lessons
             lessons: [],
 
-            // Shopping cart
             cart: [],
 
-            // Customer details
             order: {
                 name: "",
                 phone: ""
             },
 
-            // Messages
-            orderMessage: "",
-            orderError: "",
+            loadingLessons: false,
+
+            isSubmitting: false,
+
             loadError: "",
 
-            // Loading states
-            loadingLessons: false,
-            isSubmitting: false
+            orderMessage: "",
+
+            orderError: ""
 
         };
 
     },
 
-    // ==================================
-    // LOAD LESSONS WHEN WEBSITE STARTS
-    // ==================================
+    // ======================================
+    // LOAD LESSONS ON START
+    // ======================================
 
     mounted() {
-
         this.loadLessons();
-
     },
 
-    // ==================================
-    // APPLICATION METHODS
-    // ==================================
+    // ======================================
+    // METHODS
+    // ======================================
 
     methods: {
 
-        // ==================================
-        // GET LESSONS FROM MONGODB
-        // ==================================
+        // ----------------------------------
+        // GET LESSONS FROM EXPRESS
+        // ----------------------------------
 
         async loadLessons() {
 
@@ -508,45 +463,56 @@ createApp({
 
             try {
 
+                // Avoid sending requests to
+                // the placeholder Render URL.
+
+                if (
+                    !isLocalDevelopment &&
+                    this.apiBase.includes("REPLACE-WITH")
+                ) {
+                    throw new Error(
+                        "Render backend URL has not been configured."
+                    );
+                }
+
                 const response = await fetch(
                     `${this.apiBase}/lessons`
                 );
 
                 if (!response.ok) {
-
                     throw new Error(
-                        "Failed to load lessons"
+                        `Backend returned HTTP ${response.status}`
                     );
-
                 }
 
                 const data = await response.json();
 
                 if (!Array.isArray(data)) {
-
                     throw new Error(
-                        "Invalid lesson data"
+                        "Unexpected lesson data from backend"
                     );
-
                 }
 
+                // Load the lesson records
+                // returned by MongoDB.
+
                 this.lessons = data.map(lesson => ({
-
                     ...lesson,
-
                     imageFailed: false
-
                 }));
 
             } catch (error) {
 
                 console.error(
-                    "Error loading lessons:",
+                    "Failed to load lessons:",
                     error
                 );
 
-                this.loadError =
-                    "Unable to load lessons. Please check your backend connection.";
+                this.loadError = error.message.includes(
+                    "Render backend URL"
+                )
+                    ? error.message
+                    : "Unable to load lessons. Check the API connection or try again.";
 
             } finally {
 
@@ -556,36 +522,22 @@ createApp({
 
         },
 
-        // ==================================
-        // GENERATE IMAGE URL
-        // ==================================
+        // ----------------------------------
+        // BUILD IMAGE URL
+        // ----------------------------------
 
         imageUrl(lesson) {
 
-            return `${this.apiBase}/images/${encodeURIComponent(lesson.image)}`;
+            return (
+                `${this.apiBase}/images/` +
+                encodeURIComponent(lesson.image)
+            );
 
         },
 
-        // ==================================
-        // ADD LESSON TO CART
-        // ==================================
-
-        addToCart(lesson) {
-
-            if (this.canAddToCart(lesson)) {
-
-                this.cart.push(lesson.id);
-
-                this.orderMessage = "";
-                this.orderError = "";
-
-            }
-
-        },
-
-        // ==================================
-        // COUNT LESSON QUANTITY
-        // ==================================
+        // ----------------------------------
+        // COUNT QUANTITY IN CART
+        // ----------------------------------
 
         cartItemCount(id) {
 
@@ -595,37 +547,78 @@ createApp({
 
         },
 
-        // ==================================
-        // CALCULATE REMAINING SPACES
-        // ==================================
+        // ----------------------------------
+        // REMAINING SPACES
+        // ----------------------------------
 
         remainingSpaces(lesson) {
 
+            const available = Number(lesson.spaces);
+
+            if (!Number.isFinite(available)) {
+                return 0;
+            }
+
             return Math.max(
-
                 0,
-
-                lesson.spaces -
-                this.cartItemCount(lesson.id)
-
+                available - this.cartItemCount(lesson.id)
             );
 
         },
 
-        // ==================================
-        // CHECK LESSON AVAILABILITY
-        // ==================================
+        // ----------------------------------
+        // CAN ADD TO CART
+        // ----------------------------------
 
         canAddToCart(lesson) {
 
-            return !this.isSubmitting &&
-                   this.remainingSpaces(lesson) > 0;
+            return (
+                !this.isSubmitting &&
+                this.remainingSpaces(lesson) > 0
+            );
 
         },
 
-        // ==================================
-        // SWITCH BETWEEN PAGES
-        // ==================================
+        // ----------------------------------
+        // ADD TO CART
+        // ----------------------------------
+
+        addToCart(lesson) {
+
+            if (!this.canAddToCart(lesson)) {
+                return;
+            }
+
+            this.cart.push(lesson.id);
+
+            this.orderMessage = "";
+            this.orderError = "";
+
+        },
+
+        // ----------------------------------
+        // REMOVE FROM CART
+        // ----------------------------------
+
+        removeFromCart(lesson) {
+
+            if (this.isSubmitting) {
+                return;
+            }
+
+            const index = this.cart.indexOf(
+                lesson.id
+            );
+
+            if (index !== -1) {
+                this.cart.splice(index, 1);
+            }
+
+        },
+
+        // ----------------------------------
+        // CHANGE PAGE
+        // ----------------------------------
 
         toggleCheckout() {
 
@@ -646,31 +639,9 @@ createApp({
 
         },
 
-        // ==================================
-        // REMOVE LESSON FROM CART
-        // ==================================
-
-        removeFromCart(lesson) {
-
-            if (this.isSubmitting) {
-                return;
-            }
-
-            const index = this.cart.indexOf(
-                lesson.id
-            );
-
-            if (index !== -1) {
-
-                this.cart.splice(index, 1);
-
-            }
-
-        },
-
-        // ==================================
-        // SAVE ORDER TO MONGODB
-        // ==================================
+        // ----------------------------------
+        // SUBMIT ORDER TO EXPRESS
+        // ----------------------------------
 
         async confirmOrder() {
 
@@ -679,83 +650,93 @@ createApp({
             }
 
             this.isSubmitting = true;
-
             this.orderMessage = "";
             this.orderError = "";
 
+            // Keep a copy of the cart
+            // before sending the request.
+
+            const selectedLessonIds = [...this.cart];
+
+            let bookingSucceeded = false;
+
             try {
 
-                // Send checkout information
                 const response = await fetch(
                     `${this.apiBase}/orders`,
                     {
-
                         method: "POST",
 
                         headers: {
-                            "Content-Type": "application/json"
+                            "Content-Type":
+                                "application/json"
                         },
 
                         body: JSON.stringify({
-
                             name: this.order.name.trim(),
-
                             phone: this.order.phone.trim(),
-
-                            lessonIds: [...this.cart]
-
+                            lessonIds: selectedLessonIds
                         })
-
                     }
                 );
 
-                const result = await response.json();
+                // Parse the response safely.
 
-                // Check backend confirmation
+                const result = await response
+                    .json()
+                    .catch(() => ({}));
+
                 if (!response.ok) {
-
                     throw new Error(
                         result.message ||
-                        "Booking failed"
+                        `Booking failed (HTTP ${response.status})`
                     );
-
                 }
 
-                // Clear cart after successful booking
+                bookingSucceeded = true;
+
+                // The Express backend has
+                // saved the order and updated
+                // lesson spaces in MongoDB.
+
                 this.cart = [];
 
-                // Reset customer details
                 this.order.name = "";
                 this.order.phone = "";
 
-                // Display success message
-                this.orderMessage =
-                    "Your EduGo booking has been confirmed successfully!";
-
-                // Return to lessons
                 this.showLessons = true;
 
-                // Refresh spaces from MongoDB
-                await this.loadLessons();
+                this.orderMessage =
+                    "Your EduGo booking has been confirmed successfully!";
 
             } catch (error) {
 
                 console.error(
-                    "Checkout error:",
+                    "Order submission failed:",
                     error
                 );
 
                 this.orderError =
                     "Could not confirm booking: " +
                     error.message +
-                    ". If the connection was interrupted, check your orders before retrying.";
-
-                // Refresh lesson availability
-                await this.loadLessons();
+                    ". If the connection was interrupted, " +
+                    "check your orders before trying again.";
 
             } finally {
 
                 this.isSubmitting = false;
+
+                // Refresh lesson availability.
+                // Do not make a second PUT request,
+                // because POST /orders already
+                // decreases the available spaces.
+
+                await this.loadLessons();
+
+                if (bookingSucceeded) {
+                    this.orderMessage =
+                        "Your EduGo booking has been confirmed successfully!";
+                }
 
             }
 
@@ -763,15 +744,15 @@ createApp({
 
     },
 
-    // ==================================
+    // ======================================
     // COMPUTED PROPERTIES
-    // ==================================
+    // ======================================
 
     computed: {
 
-        // ==================================
+        // ----------------------------------
         // NUMBER OF CART ITEMS
-        // ==================================
+        // ----------------------------------
 
         numberOfItems() {
 
@@ -779,14 +760,13 @@ createApp({
 
         },
 
-        // ==================================
-        // TOTAL CART PRICE
-        // ==================================
+        // ----------------------------------
+        // CART TOTAL
+        // ----------------------------------
 
         cartTotal() {
 
             return this.cart.reduce(
-
                 (total, id) => {
 
                     const lesson = this.lessons.find(
@@ -797,16 +777,14 @@ createApp({
                         (lesson ? lesson.price : 0);
 
                 },
-
                 0
-
             );
 
         },
 
-        // ==================================
-        // CUSTOMER NAME VALIDATION
-        // ==================================
+        // ----------------------------------
+        // NAME VALIDATION
+        // ----------------------------------
 
         nameValid() {
 
@@ -816,9 +794,9 @@ createApp({
 
         },
 
-        // ==================================
-        // PHONE NUMBER VALIDATION
-        // ==================================
+        // ----------------------------------
+        // PHONE VALIDATION
+        // ----------------------------------
 
         phoneValid() {
 
@@ -828,9 +806,9 @@ createApp({
 
         },
 
-        // ==================================
+        // ----------------------------------
         // CHECKOUT VALIDATION
-        // ==================================
+        // ----------------------------------
 
         canCheckout() {
 
@@ -841,17 +819,25 @@ createApp({
                         item => item.id === id
                     );
 
-                    return lesson &&
-                        this.cartItemCount(id) <= lesson.spaces;
+                    if (!lesson) {
+                        return false;
+                    }
+
+                    return (
+                        this.cartItemCount(id) <=
+                        lesson.spaces
+                    );
 
                 }
             );
 
-            return this.nameValid &&
-                   this.phoneValid &&
-                   this.cart.length > 0 &&
-                   spacesAvailable &&
-                   !this.isSubmitting;
+            return (
+                this.nameValid &&
+                this.phoneValid &&
+                this.cart.length > 0 &&
+                spacesAvailable &&
+                !this.isSubmitting
+            );
 
         }
 
